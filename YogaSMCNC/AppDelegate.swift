@@ -356,17 +356,17 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             addDYTCEntries(dict)
         }
 
-        let loginPrompt = NSLocalizedString("Start at Login", comment: "")
-        let login = NSMenuItem(title: loginPrompt, action: #selector(toggleStartAtLogin), keyEquivalent: "s")
-        login.state = defaults.bool(forKey: "StartAtLogin") ? .on : .off
-        appMenu.insertItem(NSMenuItem.separator(), at: 10)
-        appMenu.insertItem(login, at: 11)
+        //let loginPrompt = NSLocalizedString("Start at Login", comment: "")
+        //let login = NSMenuItem(title: loginPrompt, action: #selector(toggleStartAtLogin), keyEquivalent: "s")
+        //login.state = defaults.bool(forKey: "StartAtLogin") ? .on : .off
+        //appMenu.insertItem(NSMenuItem.separator(), at: 10)
+        //appMenu.insertItem(login, at: 11)
 
-        let prefPrompt = NSLocalizedString("Preferences", comment: "")
-        let pref = NSMenuItem(title: prefPrompt, action: #selector(openPrefpane), keyEquivalent: "p")
-        appMenu.insertItem(NSMenuItem.separator(), at: 12)
-        appMenu.insertItem(pref, at: 13)
-        appMenu.insertItem(NSMenuItem.separator(), at: 14)
+        //let prefPrompt = NSLocalizedString("Preferences", comment: "")
+        //let pref = NSMenuItem(title: prefPrompt, action: #selector(openPrefpane), keyEquivalent: "p")
+        //appMenu.insertItem(NSMenuItem.separator(), at: 12)
+        //appMenu.insertItem(pref, at: 13)
+        //appMenu.insertItem(NSMenuItem.separator(), at: 14)
 
     }
 
