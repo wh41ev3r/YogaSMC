@@ -21,8 +21,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var IOClass = "YogaSMC"
     
     //DYTC Slider
-    let slider = NSSlider(frame: NSRect(x: 15, y: 20, width: 200, height: 5))
-    let PSCSupport = NSLocalizedString("PSC Support", comment: "")
+    let slider = NSSlider(frame: NSRect(x: 15, y: 8, width: 200, height: 28))
     
     let DYTCCommand = ["L", "M", "H"]
             
@@ -35,7 +34,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var hideCapslock = false
     var capslockTimer: Timer?
     var capslockState = false
-    var PSCState = true
     var SliderNumber = 1
     
     @objc func showCapslock(sender: Timer) {
@@ -53,26 +51,18 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var fanTimer: Timer?
 
     @objc func setPerformance() {
-        if (defaults.bool (forKey: "PSCState") == false)
-        {
-            switch defaults.integer (forKey: "SliderNumber"){
-            case 0:
-                _ = sendString("DYTCMode", DYTCCommand[0], conf.service)
-            case 1:
-                _ = sendString("DYTCMode", DYTCCommand[1], conf.service)
-            case 2:
-                _ = sendString("DYTCMode", DYTCCommand[2], conf.service)
-            default:
-                os_log("Invalid value", type: .info)
-            }
-            print("Setting Performance to, Slider Value: \(defaults.integer (forKey: "SliderNumber")) PSCSupport: \(defaults.bool (forKey: "PSCState"))")
+        let sliderValue = defaults.integer(forKey: "SliderNumber")
+        switch sliderValue {
+        case 0:
+            _ = sendString("DYTCMode", DYTCCommand[0], conf.service)
+        case 1:
+            _ = sendString("DYTCMode", DYTCCommand[1], conf.service)
+        case 2:
+            _ = sendString("DYTCMode", DYTCCommand[2], conf.service)
+        default:
+            os_log("Invalid value", type: .info)
         }
-        else
-        {
-            _ = sendNumber("DYTCPSCMode", (defaults.integer (forKey: "SliderNumber") != 0) ? defaults.integer (forKey: "SliderNumber") : 0xf, conf.service)
-            print("Setting Performance to, Slider Value: \(defaults.integer (forKey: "SliderNumber")) PSCSupport: \(defaults.bool (forKey: "PSCState"))")
-        }
-        
+        print("Setting Performance to, Slider Value: \(sliderValue)")
     }
     @objc func thinkWakeup() {
         
@@ -115,49 +105,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
     
-    @objc func enablePSC(_ sender: NSMenuItem) {
-        if sender.state == .off
-        {
-            slider.maxValue = 8
-            slider.minValue = 0
-            slider.numberOfTickMarks = 9
-            slider.target = self
-            slider.action = #selector(sliderChanged)
-            slider.allowsTickMarkValuesOnly = true
-            slider.isContinuous = false
-            print("Slider value: \(slider.intValue))")
-            print("PSCStateAfterOFF: \(defaults.bool(forKey: "PSCState"))")
-            defaults.setValue((true), forKey: "PSCState")
-            sender.state = .on
-            print("senderValue: \(sender.state)")
-            setPerformance()
-            sliderChanged(slider)
-           
-        }
-        else
-        {
-            slider.maxValue = 2
-            slider.minValue = 0
-            slider.numberOfTickMarks = 3
-            slider.target = self
-            slider.action = #selector(sliderChanged)
-            slider.allowsTickMarkValuesOnly = true
-            slider.isContinuous = false
-            print("PSCStateAfterON: \(defaults.bool(forKey: "PSCState"))")
-            defaults.setValue((false), forKey: "PSCState")
-            sender.state = .off
-            print("senderValue: \(sender.state)")
-            if (defaults.integer(forKey: "SliderNumber") >= 3)
-            {
-                print("more than 3")
-                defaults.setValue(1, forKey: "SliderNumber")
-                slider.integerValue = 1
-            }
-            setPerformance()
-            sliderChanged(slider)
-        }
-    }
-
     @objc func openPrefpane() {
         prefpaneHelper()
     }
@@ -313,49 +260,22 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             appMenu.insertItem(withTitle: DYTCFunction, action: nil, keyEquivalent: "", at: 6)
         
         
-            //PSC Support
-            let psc = NSMenuItem(title: PSCSupport, action: #selector(enablePSC), keyEquivalent: "p")
-            print("PSCStateToSetCheck: \(defaults.bool(forKey: "PSCState"))")
-            
-            psc.state = defaults.bool(forKey: "PSCState") ? .on : .off
-            appMenu.insertItem(psc, at: 7)
+            slider.maxValue = 2
+            slider.minValue = 0
+            slider.numberOfTickMarks = 3
+            slider.target = self
+            slider.action = #selector(sliderChanged)
+            slider.allowsTickMarkValuesOnly = true
+            slider.isContinuous = false
 
-            if defaults.bool(forKey: "PSCState") == false{
-                slider.maxValue = 2
-                slider.minValue = 0
-                slider.numberOfTickMarks = 3
-                slider.target = self
-                slider.action = #selector(sliderChanged)
-                slider.allowsTickMarkValuesOnly = true
-                slider.isContinuous = false
-                
-                
-                let view = NSView(frame: NSRect(x: 0, y: 0, width: slider.frame.width + 40, height: slider.frame.height + 40))
-                view.addSubview(slider)
-                let item = NSMenuItem()
-                item.view = view
-                appMenu.insertItem(item, at: 8)
-            
-            }
-            if defaults.bool(forKey: "PSCState") == true{
-                slider.maxValue = 8
-                slider.minValue = 0
-                slider.numberOfTickMarks = 9
-                slider.target = self
-                slider.action = #selector(sliderChanged)
-                slider.allowsTickMarkValuesOnly = true
-                slider.isContinuous = false
-                
-                
-                let view = NSView(frame: NSRect(x: 0, y: 0, width: slider.frame.width + 40, height: slider.frame.height + 40))
-                view.addSubview(slider)
-                let item = NSMenuItem()
-                item.view = view
-                appMenu.insertItem(item, at: 8)
-            }
-            
-        appMenu.insertItem(withTitle: "Quiet        Balance        Perf" , action: nil, keyEquivalent: "", at: 9)
-        appMenu.insertItem(NSMenuItem.separator(), at: 10)
+            let view = NSView(frame: NSRect(x: 0, y: 0, width: slider.frame.width + 30, height: 44))
+            view.addSubview(slider)
+            let item = NSMenuItem()
+            item.view = view
+            appMenu.insertItem(item, at: 7)
+
+        appMenu.insertItem(withTitle: "Quiet        Balance        Perf" , action: nil, keyEquivalent: "", at: 8)
+        appMenu.insertItem(NSMenuItem.separator(), at: 9)
             
         switch dict["FuncMode"] as? String{
         case "Desk":
@@ -439,14 +359,14 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let loginPrompt = NSLocalizedString("Start at Login", comment: "")
         let login = NSMenuItem(title: loginPrompt, action: #selector(toggleStartAtLogin), keyEquivalent: "s")
         login.state = defaults.bool(forKey: "StartAtLogin") ? .on : .off
-        appMenu.insertItem(NSMenuItem.separator(), at: 11)
-        appMenu.insertItem(login, at: 12)
+        appMenu.insertItem(NSMenuItem.separator(), at: 10)
+        appMenu.insertItem(login, at: 11)
 
         let prefPrompt = NSLocalizedString("Preferences", comment: "")
         let pref = NSMenuItem(title: prefPrompt, action: #selector(openPrefpane), keyEquivalent: "p")
-        appMenu.insertItem(NSMenuItem.separator(), at: 13)
-        appMenu.insertItem(pref, at: 14)
-        appMenu.insertItem(NSMenuItem.separator(), at: 15)
+        appMenu.insertItem(NSMenuItem.separator(), at: 12)
+        appMenu.insertItem(pref, at: 13)
+        appMenu.insertItem(NSMenuItem.separator(), at: 14)
 
     }
 
@@ -582,7 +502,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             defaults.setValue(false, forKey: "StartAtLogin")
         }
         
-        PSCState = defaults.bool(forKey: "PSCState")
         SliderNumber = defaults.integer(forKey: "SliderNumber")
 
 
