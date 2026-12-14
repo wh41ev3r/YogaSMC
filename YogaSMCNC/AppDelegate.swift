@@ -34,7 +34,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var hideCapslock = false
     var capslockTimer: Timer?
     var capslockState = false
-    var SliderNumber = 1
     
     @objc func showCapslock(sender: Timer) {
         let current = GetCurrentKeyModifiers() & UInt32(alphaLock) != 0
@@ -51,19 +50,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var fanTimer: Timer?
 
     @objc func setPerformance() {
-        let sliderValue = defaults.integer(forKey: "SliderNumber")
-        switch sliderValue {
-        case 0:
-            _ = sendString("DYTCMode", DYTCCommand[0], conf.service)
-        case 1:
-            _ = sendString("DYTCMode", DYTCCommand[1], conf.service)
-        case 2:
-            _ = sendString("DYTCMode", DYTCCommand[2], conf.service)
-        default:
-            os_log("Invalid value", type: .info)
-        }
-        print("Setting Performance to, Slider Value: \(sliderValue)")
+        guard (0..<DYTCCommand.count).contains(slider.integerValue) else { return }
+        _ = sendString("DYTCMode", DYTCCommand[slider.integerValue], conf.service)
     }
+
     @objc func thinkWakeup() {
         
         micMuteLEDHelper(conf.service)
@@ -236,9 +226,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             conf.modifier.insert(.capsLock)
         }
         NSEvent.addGlobalMonitorForEvents(matching: .flagsChanged, handler: flagsCallBack)
-        
-        setPerformance()
-        slider.integerValue = defaults.integer(forKey: "SliderNumber")
     }
 
     func applicationWillTerminate(_ aNotification: Notification) {
@@ -291,7 +278,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func setDYTC(slider: NSSlider) {
         
         os_log("Slider Value: %d", type: .info, slider.integerValue)
-        defaults.setValue(slider.integerValue, forKey: "SliderNumber")
         
         setPerformance()
     }
@@ -501,8 +487,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
             defaults.setValue(false, forKey: "StartAtLogin")
         }
-        
-        SliderNumber = defaults.integer(forKey: "SliderNumber")
 
 
         hide = defaults.bool(forKey: "HideIcon")
